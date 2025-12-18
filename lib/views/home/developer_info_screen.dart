@@ -215,28 +215,28 @@ class _DeveloperInfoScreenState extends State<DeveloperInfoScreen>
                         textAlign: TextAlign.center,
                       ),
 
-                      if (_ratingStats != null && _ratingStats!.hasReviews) ...[
-                        const SizedBox(height: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.star_rounded,
-                              color: Colors.amber,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '${_ratingStats!.formattedRating} (${_ratingStats!.reviewCount} reviews)',
-                              style: TextStyle(
-                                color: textColor,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                      // if (_ratingStats != null && _ratingStats!.hasReviews) ...[
+                      //   const SizedBox(height: 8),
+                      //   Row(
+                      //     mainAxisAlignment: MainAxisAlignment.center,
+                      //     children: [
+                      //       Icon(
+                      //         Icons.star_rounded,
+                      //         color: Colors.amber,
+                      //         size: 20,
+                      //       ),
+                      //       const SizedBox(width: 4),
+                      //       Text(
+                      //         '${_ratingStats!.formattedRating} (${_ratingStats!.reviewCount} reviews)',
+                      //         style: TextStyle(
+                      //           color: textColor,
+                      //           fontSize: 14,
+                      //           fontWeight: FontWeight.w600,
+                      //         ),
+                      //       ),
+                      //     ],
+                      //   ),
+                      // ],
                     ],
                   ),
                 ),
@@ -343,10 +343,6 @@ class _DeveloperInfoScreenState extends State<DeveloperInfoScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Rating Distribution
-          if (_ratingStats != null) _buildRatingDistribution(),
-          const SizedBox(height: 24),
-
           // Reviews List
           _buildSectionTitle('Reviews (${_reviews.length})'),
           const SizedBox(height: 12),
@@ -431,83 +427,6 @@ class _DeveloperInfoScreenState extends State<DeveloperInfoScreen>
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildRatingDistribution() {
-    final totalReviews = _reviews.length;
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: borderColor, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Rating Distribution',
-            style: TextStyle(
-              color: textColor,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 16),
-          // Rating bars (5 to 1 stars)
-          for (int star = 5; star >= 1; star--)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: _buildRatingBar(
-                star,
-                _ratingStats?.ratingDistribution[star] ?? 0,
-                totalReviews,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRatingBar(int starCount, int reviewCount, int totalReviews) {
-    final percentage = totalReviews > 0 ? reviewCount / totalReviews : 0.0;
-
-    return Row(
-      children: [
-        Text(
-          '$starCount',
-          style: TextStyle(
-            color: textColor,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(width: 4),
-        Icon(Icons.star, color: Colors.amberAccent, size: 16),
-        const SizedBox(width: 12),
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: percentage,
-              backgroundColor: primaryLightColor,
-              valueColor: const AlwaysStoppedAnimation(Colors.amberAccent),
-              minHeight: 8,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        SizedBox(
-          width: 30,
-          child: Text(
-            '$reviewCount',
-            style: TextStyle(color: textSecondaryColor, fontSize: 12),
-            textAlign: TextAlign.right,
-          ),
-        ),
-      ],
     );
   }
 

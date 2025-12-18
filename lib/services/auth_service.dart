@@ -1,11 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Service for managing Supabase authentication
 class AuthService {
   final SupabaseClient _client = Supabase.instance.client;
-  final GoogleSignIn _googleSignIn = GoogleSignIn(scopes: ['email', 'profile']);
+
+  // GoogleSignIn singleton instance
+  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
+  bool _isGoogleSignInInitialized = false;
+
+  /// Initialize GoogleSignIn with configuration from .env
+  Future<void> _initializeGoogleSignIn() async {
+    if (!_isGoogleSignInInitialized) {
+      await _googleSignIn.initialize(
+        serverClientId: dotenv.env['GOOGLE_CLIENT_ID'],
+      );
+      _isGoogleSignInInitialized = true;
+    }
+  }
 
   /// Get current user
   User? get currentUser => _client.auth.currentUser;
@@ -60,19 +74,20 @@ class AuthService {
   /// Sign in with Google OAuth
   Future<AuthResponse> signInWithGoogle() async {
     try {
+      // Initialize GoogleSignIn if not already done
+      await _initializeGoogleSignIn();
+
       // Sign out from Google first to allow account selection
       await _googleSignIn.signOut();
 
-      // Trigger Google Sign-In flow
-      final googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) {
-        throw Exception('Google sign-in was cancelled');
-      }
+      // Trigger Google Sign-In flow with authenticate
+      final googleUser = await _googleSignIn.authenticate(
+        scopeHint: ['email', 'profile'],
+      );
 
-      // Get Google auth tokens
-      final googleAuth = await googleUser.authentication;
+      // Get Google ID token
+      final googleAuth = googleUser.authentication;
       final idToken = googleAuth.idToken;
-      final accessToken = googleAuth.accessToken;
 
       if (idToken == null) {
         throw Exception('Failed to get Google ID token');
@@ -82,7 +97,6 @@ class AuthService {
       final response = await _client.auth.signInWithIdToken(
         provider: OAuthProvider.google,
         idToken: idToken,
-        accessToken: accessToken,
       );
 
       debugPrint('✅ Google sign in successful: ${response.user?.email}');
@@ -98,10 +112,8 @@ class AuthService {
   /// Sign out
   Future<void> signOut() async {
     try {
-      // Sign out from Google if signed in
-      if (await _googleSignIn.isSignedIn()) {
-        await _googleSignIn.signOut();
-      }
+      // Sign out from Google
+      await _googleSignIn.signOut();
 
       // Sign out from Supabase
       await _client.auth.signOut();

@@ -2,20 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lumnaire_app/services/auth_service.dart';
 import 'package:lumnaire_app/services/client_database_service.dart';
-import 'package:lumnaire_app/services/supabase_service.dart';
 import 'package:lumnaire_app/utils/snackbar_util.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthController extends GetxController {
-  final AuthService _authService = AuthService();
+  final AuthService _authService;
+  final ClientDatabaseService _clientService;
 
-  // Lazy getter for ClientDatabaseService
-  ClientDatabaseService get _clientService {
-    if (!Get.isRegistered<ClientDatabaseService>()) {
-      return Get.put(ClientDatabaseService(SupabaseService.instance));
-    }
-    return Get.find<ClientDatabaseService>();
-  }
+  // Constructor injection - dependencies provided by AuthBinding
+  AuthController(this._authService, this._clientService);
 
   // Loading states
   final isLoading = false.obs;

@@ -14,7 +14,8 @@ class AuthScreen extends StatefulWidget {
 class _AuthScreenState extends State<AuthScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final AuthController _authController = Get.put(AuthController());
+  // Get controller from AuthBinding instead of creating it manually
+  final AuthController _authController = Get.find<AuthController>();
 
   @override
   void initState() {
@@ -54,41 +55,73 @@ class _AuthScreenState extends State<AuthScreen>
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Logo and title
-                    _buildHeader(),
-                    const SizedBox(height: 48),
-
-                    // Auth card
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(32),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.15),
-                            blurRadius: 30,
-                            offset: const Offset(0, 15),
+                    // Auth card with logo
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(32),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.15),
+                                blurRadius: 30,
+                                offset: const Offset(0, 15),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      child: Column(
-                        children: [
-                          // Tab bar
-                          _buildTabBar(),
+                          child: Column(
+                            children: [
+                              const SizedBox(height: 48),
+                              // Tab bar
+                              _buildTabBar(),
 
-                          // Tab views
-                          SizedBox(
-                            height: 520,
-                            child: TabBarView(
-                              controller: _tabController,
-                              children: [
-                                _buildSignInForm(),
-                                _buildSignUpForm(),
-                              ],
+                              // Tab views
+                              SizedBox(
+                                height: 520,
+                                child: TabBarView(
+                                  controller: _tabController,
+                                  children: [
+                                    _buildSignInForm(),
+                                    _buildSignUpForm(),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        // Logo positioned at the top center
+                        Positioned(
+                          top: -40,
+                          left: 0,
+                          right: 0,
+                          child: Center(
+                            child: Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    blurRadius: 20,
+                                    offset: const Offset(0, 8),
+                                  ),
+                                ],
+                              ),
+                              child: ClipOval(
+                                child: Image.asset(
+                                  'assets/images/logo.png',
+                                  width: 64,
+                                  height: 64,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -100,55 +133,9 @@ class _AuthScreenState extends State<AuthScreen>
     );
   }
 
-  Widget _buildHeader() {
-    return Column(
-      children: [
-        // Logo container with animation
-        Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 30,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: HugeIcon(
-            icon: HugeIcons.strokeRoundedUserMultiple02,
-            size: 56,
-            color: primaryColor,
-          ),
-        ),
-        const SizedBox(height: 24),
-        const Text(
-          'Welcome to Lumnaire',
-          style: TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            letterSpacing: 0.5,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Connect with top developers worldwide',
-          style: TextStyle(
-            fontSize: 16,
-            color: Colors.white.withOpacity(0.95),
-            fontWeight: FontWeight.w400,
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildTabBar() {
     return Container(
-      margin: const EdgeInsets.all(12),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: Colors.grey[100],
@@ -179,9 +166,10 @@ class _AuthScreenState extends State<AuthScreen>
           fontWeight: FontWeight.w500,
         ),
         dividerColor: Colors.transparent,
+        indicatorSize: TabBarIndicatorSize.tab,
         tabs: const [
-          Tab(text: 'Sign In'),
-          Tab(text: 'Sign Up'),
+          Tab(height: 48, text: 'Sign In'),
+          Tab(height: 48, text: 'Sign Up'),
         ],
       ),
     );
